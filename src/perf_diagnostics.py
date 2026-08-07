@@ -6,9 +6,9 @@ import logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-def time_function(func_name : str = None):
-    """Decorator to time function execution"""
-    def decorator(func : Callable) -> Callable:
+def time_function(func_name: str = None):
+    """Decorator to time function execution."""
+    def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
         def wrapper(*args, **kwargs) -> Any:
             start_time = time.time()
@@ -17,14 +17,14 @@ def time_function(func_name : str = None):
             exec_time = end_time - start_time
 
             name = func_name or func.__name__
-            logger.info(f'{name} : {exec_time:.2f}s')
+            logger.info(f"{name} : {exec_time:.2f}s")
             return result 
         return wrapper
     return decorator
 
 class PerformanceProfiler:
-    """this class times code blocks"""
-    def __init__(self, name : str):
+    """Context manager to measure execution time of code blocks."""
+    def __init__(self, name: str):
         self.name = name
         self.start_time = None
 
@@ -35,11 +35,12 @@ class PerformanceProfiler:
     def __exit__(self, exec_type, exc_val, exc_tb):
         end_time = time.time()
         exec_time = end_time - self.start_time
-        logger.info(f'{self.name} : {exec_time:.2f}s')
+        logger.info(f"{self.name} : {exec_time:.2f}s")
 
-def benchmark_retrieval_and_generation(chain, retriever, question:str):
-    print(f'\n Benchmarking : {question[:50]}')
-    print('==' * 60)
+def benchmark_retrieval_and_generation(chain, retriever, question: str):
+    """Benchmark document retrieval, context preparation, and LLM inference for a prompt."""
+    print(f"\n Benchmarking query: {question[:50]}")
+    print("=" * 60)
 
     total_start = time.time()
 
@@ -51,27 +52,28 @@ def benchmark_retrieval_and_generation(chain, retriever, question:str):
 
     with PerformanceProfiler("LLM Generation"):
         result = chain.invoke({
-            'reviews' : context,
-            'question' : question
+            'reviews': context,
+            'question': question
         })
 
     total_time = time.time() - total_start
 
-    print(f'Total time : {total_time:.2f}s')
-    print(f'Retrieved {len(relevant_docs)} documents')
-    print(f'Context length: {len(context)} characters')
-    print('=' * 60)
+    print(f"Total time : {total_time:.2f}s")
+    print(f"Retrieved {len(relevant_docs)} documents")
+    print(f"Context length: {len(context)} characters")
+    print("=" * 60)
 
     return result
 
 def quick_benchmark(questions: list, chain, retriever, iterations: int = 1):
-    print('\n Quick Benchmark Results')
-    print('-' * 50)
+    """Run performance benchmark across a set of test questions."""
+    print("\n Quick Benchmark Results")
+    print("-" * 50)
 
     total_times = []
 
     for i, question in enumerate(questions):
-        print(f'\n Test {i+1}/{len(questions)}')
+        print(f"\n Test {i+1}/{len(questions)}")
 
         times = []
         for iteration in range(iterations):
@@ -81,11 +83,11 @@ def quick_benchmark(questions: list, chain, retriever, iterations: int = 1):
 
         avg_time = sum(times) / len(times)
         total_times.append(avg_time)
-        print(f' Avergage Time : {avg_time:.2f}s')
+        print(f" Average Time : {avg_time:.2f}s")
 
-    print(f'\nOverall Average : {sum(total_times)/len(total_times):.2f}s')
+    print(f"\nOverall Average : {sum(total_times)/len(total_times):.2f}s")
 
-Test_questions = [
+TEST_QUESTIONS = [
     "What are the best pizza places?",
     "Show me restaurants with 5-star ratings",
     "Which restaurants have the worst reviews?",
@@ -94,12 +96,12 @@ Test_questions = [
 ]
 
 if __name__ == '__main__':
-    from vector_config import create_vectorstore
-    from rag_agent import create_chain
+    from vector_config import initialize_vector_store
+    from rag_agent import build_rag_chain
     from config import models, genie_template
 
-    print("Setting up the components")
-    retriever = create_vectorstore()
-    chain = create_chain(models['llama1b'], genie_template)
+    print("Setting up system components...")
+    retriever = initialize_vector_store()
+    chain = build_rag_chain(models['llama1b'], genie_template)
 
-    quick_benchmark(Test_questions[:2], chain, retriever)
+    quick_benchmark(TEST_QUESTIONS[:2], chain, retriever)

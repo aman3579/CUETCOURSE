@@ -44,15 +44,17 @@ Answer: {question}"""
 # DATA PATHS
 
 DATA_PATH = 'data'
-CSV_FILE = 'data/realistic_restaurant_reviews.csv'
-# CSV_FILE = os.path.join(DATA_PATH, 'realistic_restaurant_reviews.csv')
+CSV_FILE = os.path.join(DATA_PATH, 'realistic_restaurant_reviews.csv')
 
-retrival_settings = {
+retrieval_settings = {
     'k' : 3,
     'fetch_k' : 10,
     'lambda_mult' : 0.7,
     'score_threshold' : 0.1
 }
+
+# Alias for backward compatibility
+retrival_settings = retrieval_settings
 
 vector_store_settings = {
     'collection_name' : 'restaurant_reviews',

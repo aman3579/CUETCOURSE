@@ -1,31 +1,41 @@
 # main.py
-from langchain_ollama.llms import OllamaLLM
-from langchain_core.prompts import ChatPromptTemplate
-from vector_config import create_vectorstore
-from rag_agent import create_chain, handle_question
+import sys
+import os
+
+# Add src to sys.path if needed
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from vector_config import initialize_vector_store
+from rag_agent import build_rag_chain, query_rag_agent
 from config import models, genie_template
-import time 
 
 def main():
-    retriever = create_vectorstore()
-    chain = create_chain(models['llama1b'], genie_template)
+    print("=" * 60)
+    print("🧞‍♂️ Welcome to the Local RAG Agent CLI Terminal Interface!")
+    print("=" * 60)
+    
+    retriever = initialize_vector_store()
+    chain = build_rag_chain(models['llama1b'], genie_template)
 
     try:
         while True:
             print()
-            question = input("Ask your question : ")
+            question = input("Ask your question (or type 'quit' to exit): ")
             print()
-            if question.lower().strip() in  ['bye', 'quit', 'kill']:
+            if question.lower().strip() in ['bye', 'quit', 'exit', 'kill']:
+                print("👋 Thank you for using Local RAG Agent! Goodbye.")
                 break
 
-            
+            if not question.strip():
+                continue
+
             print('🧞‍♂️✨ Genie is brewing your solution... 🧪\n')
-            result = handle_question(chain, retriever, question)
+            result = query_rag_agent(chain, retriever, question)
             print(result)
-            print('\n------')
+            print('\n' + '-' * 50)
 
     except Exception as e:
-        print(f'Error occured : {e}')
+        print(f'Error occurred: {e}')
 
 if __name__ == "__main__":
     main()
