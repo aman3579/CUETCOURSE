@@ -71,3 +71,7 @@ dataset1.csv
 
 # uv.lock file
 uv.lock
+
+# Unrelated files
+*.pdf
+pyproject.toml

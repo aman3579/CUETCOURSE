@@ -2,40 +2,42 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
 [![LangChain](https://img.shields.io/badge/LangChain-0.3-green.svg)](https://python.langchain.com/)
-[![Ollama](https://img.shields.io/badge/Ollama-LLaMA%203.2-orange.svg)](https://ollama.com/)
 [![ChromaDB](https://img.shields.io/badge/VectorDB-ChromaDB-purple.svg)](https://www.trychroma.com/)
 [![Gradio](https://img.shields.io/badge/UI-Gradio-red.svg)](https://gradio.app/)
+[![Anti--Freeze](https://img.shields.io/badge/Performance-Anti--Freeze%20Protected-brightgreen.svg)]()
 
-A high-performance, **100% offline Retrieval-Augmented Generation (RAG) system** engineered to parse, index, and query dataset reviews locally. Powered by **Ollama**, **LLaMA 3.2**, **ChromaDB**, and **LangChain**, with both an interactive **Gradio UI** and a **CLI terminal interface**.
+A high-performance, **100% offline Retrieval-Augmented Generation (RAG) system** engineered to parse, index, and query restaurant review datasets locally. Engineered with **Anti-Freeze Hardware Safeguards** so that your laptop runs cool, smooth, and fast without high-RAM lockups or CPU freezes.
 
 ---
 
 ## 🌟 Key Features
 
-- 🔒 **100% Local & Offline**: All embedding generation and LLM inferences happen locally—zero API keys, privacy-first, zero internet dependency.
-- ⚡ **Optimized Retrieval (MMR)**: Uses Maximum Marginal Relevance (MMR) in ChromaDB to retrieve diverse, highly relevant review chunks.
-- 🧠 **Multi-Model Support**: Easily switch between `LLaMA 3.2 (1B/3B)`, `Gemma`, `DeepSeek-R1`, and `Mistral`.
-- 🎨 **Interactive Gradio Web UI**: Modern, accessible chat dashboard complete with metric timers, response time trackers, and conversation history.
-- 💻 **CLI Mode**: Fast, lightweight command-line interface for rapid experimentation.
-- 📊 **Performance Diagnostics**: Built-in benchmark utilities to profile retrieval latency, context assembly time, and generation speeds.
+- 🔒 **100% Local & Offline**: All embedding generation, vector search, and inferences happen locally with zero internet dependency and zero API keys.
+- 🛡️ **Anti-Freeze Hardware Protection**:
+  - **Dynamic CPU Thread Capping**: Limits thread consumption to 50% CPU cores, reserving headroom for Windows OS, DWM, and your browser.
+  - **Memory-Safe Quantization**: Configured for lightweight models (`llama3.2:1b`, `qwen2.5:0.5b`) with compact context windows (`num_ctx: 2048`) to eliminate RAM thrashing.
+  - **OpenMP Collision Guard**: Automatic `KMP_DUPLICATE_LIB_OK=TRUE` handler to prevent fatal runtime aborts.
+  - **Batch Ingestion & Garbage Collection**: Embeds documents in small batches of 20 with explicit garbage collection.
+- ⚡ **Real-Time Token Streaming**: Real-time token delivery in both Gradio Web UI and CLI terminal.
+- 🔍 **Optimized MMR Retrieval**: Uses Maximum Marginal Relevance (MMR) in ChromaDB to retrieve diverse, top-rated review chunks.
+- 📁 **Multi-Format Ingestion**: Query restaurant reviews (`CSV`) or upload custom documents (`PDF`, `CSV`, `TXT`) directly in the Web UI.
+- 📊 **Live Hardware Telemetry**: Real-time monitoring of RAM usage %, CPU %, vector store counts, and latency breakdown.
 
 ---
 
 ## 🏗️ Architecture Overview
 
-The system processes restaurant review datasets and answers user queries via a RAG pipeline:
-
 ```mermaid
 flowchart TD
-    A[📄 CSV Dataset] --> B[⚙️ Document Processing & Metadata Extraction]
-    B --> C[🔤 Ollama Embeddings]
-    C --> D[(💾 ChromaDB Vector Database)]
-    E[👤 User Query] --> F[🔍 MMR Vector Retriever]
+    A[📄 Review Dataset / CSV / PDF] --> B[⚙️ Anti-Freeze Batch Ingestion]
+    B --> C[🔤 Embeddings Engine]
+    C --> D[(💾 Persistent ChromaDB Store)]
+    E[👤 User Culinary Query] --> F[🔍 MMR Vector Retriever]
     D --> F
-    F --> G[📝 Context Assembler]
-    G --> H[🤖 LLaMA 3.2 via Ollama]
+    F --> G[📝 Bounded Context Assembler]
+    G --> H[🤖 RAG Streaming Agent]
     E --> H
-    H --> I[✨ Context-Aware Response]
+    H --> I[✨ Live Real-Time Response Stream]
 ```
 
 ---
@@ -43,114 +45,77 @@ flowchart TD
 ## 📂 Project Directory Structure
 
 ```text
-localRAGagent/
+local-rag-agent/
 ├── data/
-│   └── realistic_restaurant_reviews.csv   # Dataset file
+│   ├── realistic_restaurant_reviews.csv   # 50+ Restaurant & Pizza reviews dataset
+│   └── chroma_db/                         # Persistent Chroma vector store
 ├── src/
-│   ├── config.py                          # Global configuration settings & templates
+│   ├── config.py                          # Anti-freeze hardware settings & model catalog
 │   ├── debug_chroma.py                    # ChromaDB vector store inspector
-│   ├── gradio_app.py                      # Interactive Gradio Web UI
+│   ├── gradio_app.py                      # Interactive Gradio Web UI with telemetry
 │   ├── main.py                            # CLI terminal execution entrypoint
-│   ├── perf_diagnostics.py                # Performance benchmarking & profiler
-│   ├── rag_agent.py                       # Core RAG Agent class & chain builder
-│   └── vector_config.py                   # Vector store initialization & embedding pipeline
+│   ├── perf_diagnostics.py                # Hardware profiler & latency benchmark suite
+│   ├── rag_agent.py                       # Streaming RAG Agent & LCEL chain
+│   └── vector_config.py                   # Vector store initialization & PDF/CSV loader
 ├── debug_file_structure.py                # File structure health checker
 ├── main.py                                # Root entrypoint script
-├── pyproject.toml                         # Project metadata and dependencies
-├── requirements.txt                       # Standard Pip dependencies file
-└── README.md                              # Detailed project documentation
+├── pyproject.toml                         # Project metadata
+├── requirements.txt                       # Python dependencies
+└── README.md                              # Project documentation
 ```
 
 ---
 
-## 🛠️ Prerequisites
+## 🛠️ Quick Start & Running the Project
 
-Before getting started, ensure you have the following installed:
-
-1. **Python 3.11+**
-2. **Ollama**: Download and install from [ollama.com](https://ollama.com/)
-3. **LLaMA 3.2 Model & Embeddings**:
-   ```bash
-   # Pull the lightweight LLaMA 3.2 model
-   ollama pull llama3.2:1b
-
-   # Pull the default embedding model
-   ollama pull mxbai-embed-large
-   ```
-
----
-
-## 🚀 Installation & Quick Start
-
-### 1. Clone the Repository
+### 1. Install Dependencies
 
 ```bash
-git clone https://github.com/aman3579/localRAGagent.git
-cd localRAGagent
-```
-
-### 2. Set Up Virtual Environment
-
-#### Option A: Using `uv` (Recommended)
-```bash
-uv venv .venv
-source .venv/bin/activate    # On Linux/macOS
-# or: .venv\Scripts\activate # On Windows
-
-uv pip install -r requirements.txt
-```
-
-#### Option B: Standard `venv`
-```bash
-python -m venv .venv
-source .venv/bin/activate    # On Linux/macOS
-# or: .venv\Scripts\activate # On Windows
-
 pip install -r requirements.txt
 ```
 
----
+### 2. Verify System Health & Dataset
 
-## 💻 Running the Application
+```bash
+python debug_file_structure.py
+python src/debug_chroma.py
+```
 
-Make sure the Ollama service is active on your system before running the scripts.
+### 3. Launch Interactive Gradio Web UI
 
-### 🌐 1. Launch Gradio Web Interface
 ```bash
 python src/gradio_app.py
 ```
-Open your browser at `http://localhost:7860` to access the interactive web app.
+Open your browser at **`http://127.0.0.1:7860`** to access the dashboard.
 
-### 🖥️ 2. Run CLI Terminal Interface
+### 4. Run CLI Terminal Interface
+
 ```bash
 python main.py
 ```
-Or directly:
-```bash
-python src/main.py
-```
 
-### 📊 3. Run Performance Diagnostics
+### 5. Run Performance & Anti-Freeze Diagnostics
+
 ```bash
 python src/perf_diagnostics.py
 ```
 
 ---
 
-## ⚙️ Configuration
+## ⚙️ Hardware Settings & Model Customization
 
-Project settings are centralized in `src/config.py`:
+Edit `src/config.py` to customize models and resource limits:
 
 | Parameter | Default Value | Description |
 |---|---|---|
-| `EMBEDDING_MODEL` | `mxbai-embed-large` | Ollama embedding model |
-| `models['llama1b']` | `llama3.2:1b` | Primary LLM model tag |
+| `DEFAULT_MODEL` | `llama3.2:1b` | Default lightweight LLM (~1.2GB RAM) |
+| `SAFE_CPU_THREADS` | `4` (50% cores) | CPU thread limit to prevent freeze |
+| `num_ctx` | `2048` | Context window size |
 | `retrieval_settings['k']` | `3` | Top-K documents returned by retriever |
 | `retrieval_settings['lambda_mult']` | `0.7` | MMR diversity factor |
-| `vector_store_settings['collection_name']` | `restaurant_reviews` | Chroma collection name |
 
 ---
 
 ## 📄 License
 
-Distributed under the MIT License. See `LICENSE` for details.
+Distributed under the MIT License.

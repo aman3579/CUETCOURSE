@@ -1,9 +1,9 @@
-# main.py - Root Entrypoint
-import sys
+# main.py - Root Entrypoint for Local RAG Agent
 import os
+import sys
 
-# Add src directory to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
+# Ensure src directory is in Python path
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 
 from main import main as run_cli
 
